@@ -11,4 +11,4 @@ createServer(async(req,res)=>{
   if(!full.startsWith(base+sep)||!types[extname(full)]){res.writeHead(404).end();return;}
   try{const data=await readFile(full);res.writeHead(200,{'Content-Type':types[extname(full)],'Cache-Control':'no-store'}).end(data);}
   catch{res.writeHead(404).end();}
-}).listen(port,'127.0.0.1',()=>console.log('Dead Letter: http://127.0.0.1:'+port));
+}).listen(port,'127.0.0.1',()=>console.log('Five to Post: http://127.0.0.1:'+port));

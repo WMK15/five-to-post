@@ -11,7 +11,7 @@ export function dispatchSlip(date,attempts,elapsedMs) {
   const returns=attempts-1;
   const mark='\u21A9\uFE0F';
   const trail=(returns>7?mark+' \u00D7'+returns+' ':mark.repeat(returns))+'\u{1F4EC}';
-  return 'Dead Letter, '+slipDate.format(new Date(date+'T00:00:00Z'))+'\nDelivered in '+attempts+' '+(attempts===1?'try':'tries')+(duration?', '+duration:'')+'.\n'+trail;
+  return 'Five to Post, '+slipDate.format(new Date(date+'T00:00:00Z'))+'\nDelivered in '+attempts+' '+(attempts===1?'try':'tries')+(duration?', '+duration:'')+'.\n'+trail;
 }
 
 export function discussionUrl(subreddit, postId) {
@@ -28,29 +28,44 @@ export function validateDispatch(body,now=new Date()) {
   return simulate(generate(date),order).ok?{date,isToday:date===today}:null;
 }
 
-// Dependency-injected so that simultaneous finishes, rollover and missing threads can be tested locally.
+
+const postTitle=(brand,date)=>brand+' \u00b7 '+date+' dispatch';
+const acceptedTitle=(title,date)=>title===postTitle('Five to Post',date)||title===postTitle('Dead Letter',date);
+
+// Look only in the current subreddit. Never reuse a global legacy cache key,
+// because that ID may belong to a different installation using this app.
+async function recoverThread({reddit,subreddit,appName,date}){
+  if(!appName)return null;
+  try {
+    const recent=await reddit.getNewPosts({subredditName:subreddit,limit:25}).all();
+    return recent.find(post=>
+      (!post.subredditName||post.subredditName.toLowerCase()===subreddit.toLowerCase())&&
+      acceptedTitle(post.title,date)&&post.authorName?.toLowerCase()===appName.toLowerCase()
+    )?.id??null;
+  } catch {return null;}
+}
+
+// Dependency-injected so that concurrent finishes, rollout and migration can be tested.
 export async function findOrCreateDiscussion({subreddit,postId,date,isToday,reddit,redis,appName,now=new Date()}) {
   const playUrl=discussionUrl(subreddit,postId);
   if(!playUrl)return {status:403};
-  const key='dead-letter:thread:'+date;
+  const key='dead-letter:thread:'+subreddit.toLowerCase()+':'+date;
   const found=discussionUrl(subreddit,await redis.get(key));
   if(found)return {status:200,url:found};
-  if(!isToday)return {status:404};
+  if(!isToday){
+    const id=await recoverThread({reddit,subreddit,appName,date});
+    const url=discussionUrl(subreddit,id);
+    if(!url)return {status:404};
+    await redis.set(key,id);
+    return {status:200,url};
+  }
   const lock=await redis.set(key+':posting','1',{nx:true,expiration:new Date(now.getTime()+90000)});
   if(lock!=='OK')return {status:202};
-  const title='Dead Letter · '+date+' dispatch';
-  let id;
-  // Recover a previously created post if Reddit completed a request before the ID was saved.
-  if(appName) {
-    try {
-      const recent=await reddit.getNewPosts({subredditName:subreddit,limit:25}).all();
-      id=recent.find(post=>post.title===title&&post.authorName.toLowerCase()===appName.toLowerCase())?.id;
-    } catch { /* First-time creation can still proceed if the listing is unavailable. */ }
-  }
+  let id=await recoverThread({reddit,subreddit,appName,date});
   if(!id) {
     const post=await reddit.submitPost({
-      title,subredditName:subreddit,sendreplies:false,
-      text:'[Play Dead Letter]('+playUrl+')\n\nHow many dispatches did it take? Which shutter caught you out?\n\nPaste your dispatch slip below. Please put routes and solutions behind a spoiler tag.',
+      title:postTitle('Five to Post',date),subredditName:subreddit,sendreplies:false,
+      text:'[Play Five to Post]('+playUrl+')\n\nHow many dispatches did it take? Which shutter caught you out?\n\nPaste your dispatch slip below. Please put routes and solutions behind a spoiler tag.',
     });
     id=post.id;
   }

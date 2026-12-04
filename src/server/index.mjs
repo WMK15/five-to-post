@@ -26,7 +26,7 @@ app.post('/api/discussion', async (c) => {
 app.post('/internal/menu/post-create', async (c) => {
   if (!context.subredditName) return c.json({showToast:'Open the menu in your playtest subreddit.'});
   const post = await reddit.submitCustomPost({
-    title: 'Dead Letter: Midnight Dispatch',
+    title: 'Five to Post',
     subredditName: context.subredditName,
     entry: 'default',
   });

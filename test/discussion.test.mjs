@@ -14,7 +14,7 @@ function solve(day) {
 function mocks(){
   const db=new Map(), posts=[];
   return {db,posts,reddit:{
-    getNewPosts(){return {all:async()=>posts};},
+    getNewPosts({subredditName}){return {all:async()=>posts.filter(p=>!p.subredditName||p.subredditName.toLowerCase()===subredditName.toLowerCase())};},
     async submitPost(post){const made={...post,id:'t3_thread'+posts.length,authorName:'dead-letter-demo'};posts.push(made);return made;},
   },redis:{
     async get(k){return db.get(k);},
@@ -33,7 +33,7 @@ test('Concurrent players create at most one dated thread; later arrivals get the
   const replies=await Promise.all([findOrCreateDiscussion({...opts,...m}),findOrCreateDiscussion({...opts,...m})]);
   assert.deepEqual(replies.map(r=>r.status).sort(),[200,202]);
   assert.equal(m.posts.length,1);
-  assert.equal(m.posts[0].title,'Dead Letter · '+date+' dispatch');
+  assert.equal(m.posts[0].title,'Five to Post · '+date+' dispatch');
   assert.match(m.posts[0].text,/How many dispatches did it take\?/);
   assert.match(m.posts[0].text,/comments\/game\//);
   assert.deepEqual(await findOrCreateDiscussion({...opts,...m}),{status:200,url:discussionUrl(subreddit,'t3_thread0')});
@@ -51,5 +51,24 @@ test('A post created before an interrupted save is reused, not duplicated',async
   assert.deepEqual(await findOrCreateDiscussion({...opts,...m}),{status:200,url:discussionUrl(subreddit,'t3_previous')});
   assert.equal(m.posts.length,1);
   assert.equal(discussionUrl('evil.example/?x','t3_game'),null);
-  assert.equal(dispatchSlip(date,2),'Dead Letter, 8 Dec 2026\nDelivered in 2 tries.\n\u21A9\uFE0F\u{1F4EC}');
+  assert.equal(dispatchSlip(date,2),'Five to Post, 8 Dec 2026\nDelivered in 2 tries.\n\u21A9\uFE0F\u{1F4EC}');
+});
+
+
+test('Subreddit-scoped caches and locks cannot link another installation to a thread',async()=>{
+  const m=mocks(), oldSub='DeadLetterPlaytest', newSub='FiveToPost';
+  m.posts.push({title:'Dead Letter \u00b7 '+date+' dispatch',subredditName:oldSub,authorName:'dead-letter-demo',id:'t3_old'});
+  m.db.set('dead-letter:thread:'+date,'t3_old');
+  m.db.set('dead-letter:thread:'+date+':posting','1');
+  const migrated=await findOrCreateDiscussion({...opts,...m,subreddit:oldSub,isToday:false});
+  assert.deepEqual(migrated,{status:200,url:discussionUrl(oldSub,'t3_old')});
+  const fresh=await findOrCreateDiscussion({...opts,...m,subreddit:newSub});
+  assert.equal(fresh.status,200);
+  assert.match(fresh.url,/\/r\/FiveToPost\/comments\/thread1\//);
+  assert.equal(m.posts[1].title,'Five to Post \u00b7 '+date+' dispatch');
+  assert.equal(m.posts[1].subredditName,newSub);
+  assert.match(m.posts[1].text,/\[Play Five to Post\]/);
+  assert.equal((await findOrCreateDiscussion({...opts,...m,subreddit:oldSub})).url,migrated.url);
+  assert.equal((await findOrCreateDiscussion({...opts,...m,subreddit:newSub.toUpperCase()})).url.toLowerCase(),fresh.url.toLowerCase());
+  assert.equal(m.posts.length,2);
 });

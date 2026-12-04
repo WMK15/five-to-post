@@ -1,8 +1,10 @@
-<h1><img src="docs/dead-letter-wordmark.svg" alt="Dead Letter" width="584"></h1>
+# Five to Post
+
+![Five to Post wordmark](brand/five-to-post.svg)
 
 Built for [Reddit’s Game of the Day Hackathon](https://redditgameofday2026.devpost.com/).
 
-[Play on Reddit](https://www.reddit.com/r/dead_letter_demo_dev/comments/1ycgqc1/dead_letter_midnight_dispatch/) | [View the Devpost submission](https://devpost.com/software/dead-letter-vdoaqz)
+[Play the original Reddit demo](https://www.reddit.com/r/dead_letter_demo_dev/comments/1ycgqc1/dead_letter_midnight_dispatch/) | [View the Devpost submission](https://devpost.com/software/dead-letter-vdoaqz)
 
 The post goes out at midnight. You have one envelope and five direction cards.
 
@@ -14,18 +16,17 @@ The default playfield is an orthographic Three.js sorting desk. Envelopes, shutt
 
 ## Preview
 
-With Node.js 24+, run `npm ci`, then `npm run preview` and open http://127.0.0.1:4173. No keys or account are needed for local play. Run `npm test` for puzzle checks. `npm run test:browser` also checks the 3D game, narrow viewports, delivery, sharing, persistence and fallback. It uses installed Windows Chrome, or set CHROME_PATH to an installed Chromium executable. Run `npm run export:offline` to produce a self-contained `Play Dead Letter.html` you can open in Chrome without a server.
+With Node.js 24+, run `npm ci`, then `npm run preview` and open http://127.0.0.1:4173. No keys or account are needed for local play. Run `npm test` for puzzle checks. `npm run test:browser` also checks the 3D game, narrow viewports, delivery, sharing, persistence and fallback. It uses installed Windows Chrome, or set CHROME_PATH to an installed Chromium executable. Run `npm run export:offline` to produce a self-contained `Play Five to Post.html` you can open in Chrome without a server.
 
 ## Playtest in Reddit
 
 1. Run `npm ci` and `npm run build`.
 2. Use your Reddit account with `npx devvit login`. Update the `name` in `devvit.json` if the demo name is already taken.
 3. Run `npx devvit upload` to create the private test installation. Then run `npm run playtest` for its URL. For an approved alternate subreddit you moderate, use `npm run playtest -- r/YOUR_SUBREDDIT`.
-4. Open the subreddit with the app installed and choose **Post Dead Letter** from the moderation menu. Verify the actual post on mobile and desktop, and copy the post URL.
+4. Open the subreddit with the app installed and choose **Post Five to Post** from the moderation menu. Verify the actual post on mobile and desktop, and copy the post URL.
 
 For judging the subreddit needs to be public; Reddit's event guidance recommends fewer than 200 members. This does not require a public App Directory listing. See [Devvit playtesting](https://developers.reddit.com/docs/guides/tools/playtest) and [official event rules](https://redditgameofday2026.devpost.com/rules).
 
 ## Scope
 
 The same deterministic generator powers the local preview and Reddit client. It accepts only puzzles with exactly one distinct route, counting identical direction cards as interchangeable. On Reddit, the finished board can take you straight to that date's discussion with a spoiler-free dispatch slip. The app creates at most one discussion for the day on demand, after it validates a solved route, and links back to the playable post. It never posts a score or comment for a player. There is no leaderboard, account sync, or runtime AI.
-

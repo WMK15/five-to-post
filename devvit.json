@@ -22,8 +22,8 @@
   "menu": {
     "items": [
       {
-        "label": "Post Dead Letter",
-        "description": "Open the midnight dispatch desk",
+        "label": "Post Five to Post",
+        "description": "Open the Five to Post sorting desk",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
