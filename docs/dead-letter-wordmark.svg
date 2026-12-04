@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="148" viewBox="0 0 584 148" role="img" aria-labelledby="title">
+  <title id="title">Dead Letter</title>
+  <rect x="1" y="1" width="582" height="146" rx="10" fill="#261a15" stroke="#71503b" stroke-width="2"/>
+  <path d="M20 20h544M20 128h544" stroke="#89664a" stroke-opacity=".6"/>
+  <g transform="translate(40 42) rotate(-8 41 31)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="1" width="82" height="61" rx="3.5" fill="#f5d99e" stroke="#dcb47b" stroke-width="2"/>
+    <path d="m3 4 36 28a6 6 0 0 0 7 0L81 4M3 59l25-25m53 25L57 35" stroke="#876045" stroke-width="2"/>
+    <circle cx="42" cy="32" r="9" fill="#9b4031" stroke="#713025" stroke-width="2"/>
+    <circle cx="42" cy="32" r="5" stroke="#e0a18a" stroke-width="1"/>
+  </g>
+  <text x="156" y="95" fill="#f9e2ad" font-family="Georgia, Times New Roman, serif" font-size="66" font-weight="700" letter-spacing="-2.5">Dead Letter<tspan fill="#e88e72">.</tspan></text>
+</svg>
