@@ -1,0 +1,142 @@
+:root{color-scheme:dark;--dark:#201712;--text:#f5e5c8;--muted:#ceb99b;--line:#826446;--rust:#913a2d;--paper:#eed5a6;font-family:ui-monospace,'Courier New',monospace;background:var(--dark);color:var(--text)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 28% 0,#4d3020 0%,#271b14 54%,#1f1612 100%)}
+main{padding:11px 12px 15px;max-width:520px;margin:auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid #9d7552;padding-bottom:6px}
+h1{font:700 clamp(2.15rem,8.5vw,3rem)/.98 Georgia,serif;letter-spacing:-.065em;margin:0;white-space:nowrap}
+h1 span{color:#f19a72}
+.edition{margin:0;text-transform:uppercase;font-size:.68rem;text-align:right;color:var(--muted);white-space:nowrap}
+.intro,#status{font-size:.73rem;line-height:1.35;margin:7px 0;color:var(--muted)}
+.intro b{color:var(--text)}
+.map{isolation:isolate;position:relative;border:1px solid #76553b;background:#33231b}
+.desk{width:100%;height:clamp(220px,67vw,307px);overflow:hidden;background:#2a2018}
+.desk canvas{width:100%;height:100%;display:block}
+.desk[hidden],.board[hidden],.desk-loading[hidden]{display:none}
+.desk-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.75rem;pointer-events:none}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;background:#473424;color:#251912}
+.in-3d .board{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0}
+.cell{height:clamp(34px,11vw,55px);border:1px solid #947047;background:#e2c79a;display:grid;place-items:center;font-size:.73rem;font-weight:800;position:relative}
+.cell.start,.cell.end{color:#fff5dd;background:#37594f}
+.cell.end{background:#873629}
+.cell.stamp{color:#692b20;font-size:1rem;background:#edd39d}
+.cell.closed{background:repeating-linear-gradient(-45deg,#72695a 0 4px,#555447 4px 6px);color:#fff4df;font-size:1.2rem}
+.cell.route{box-shadow:inset 0 -4px #195f54}
+.cell.route.blank::after{content:'•';color:#174a44;font-size:1.3rem}
+.cell.last{outline:2px solid #195f54;outline-offset:-3px}
+.cell.failed{outline-color:#862f22;box-shadow:inset 0 -4px #862f22}
+.seal{position:absolute;inset:42% auto auto 50%;transform:translateX(-50%) rotate(-9deg);pointer-events:none;z-index:1;background:#f0d6a6;color:#8e3022;padding:5px 12px;border:4px double #8e3022;font:bold clamp(1.22rem,5.4vw,2rem) Georgia,serif;letter-spacing:.12em;white-space:nowrap;box-shadow:0 3px 12px #190e0770;animation:stamp .23s both ease-out}
+.seal[hidden],button[hidden]{display:none}
+@keyframes stamp{from{opacity:0;transform:translateX(-50%) rotate(-13deg) scale(1.24)}to{opacity:1;transform:translateX(-50%) rotate(-9deg) scale(1)}}
+.readout{display:flex;min-height:34px;align-items:center;justify-content:space-between;gap:8px;margin:1px 0}
+#status{margin:4px 0;min-height:1em}
+#status.error{color:#ffab91;font-weight:700}
+#status.success{color:#b8ddbd;font-weight:700}
+.track,.rack{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:5px}
+.slot,.card,button{font:700 .85rem ui-monospace,monospace;border:1px solid var(--line);border-radius:0;background:var(--paper);color:#2c1c11;min-height:39px;display:grid;place-items:center}
+.slot.empty{border:1px dashed #a68863;color:var(--muted);font-weight:400;background:#22171045}
+.slot:not(.empty){background:#ffdea9}
+.card{background:#e5bf84;font-size:1.09rem;box-shadow:inset 0 -3px #91684358}
+.card:disabled{opacity:.35}
+.slot:disabled{opacity:.8}
+.actions{display:flex;justify-content:space-between;gap:5px}
+.actions button{padding:0 12px;font-size:.75rem}
+.actions button:disabled{opacity:.54}
+
+#reset{background:transparent;color:var(--paper)}
+#dispatch,#share{background:#8b392d;border-color:#c97659;color:#fff3da;margin-left:auto}
+button:not(:disabled){cursor:pointer}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid #ffe0aa;outline-offset:2px}
+@media(max-width:355px){main{padding-inline:9px}.intro{font-size:.69rem}.desk{height:215px}}
+@media(prefers-reduced-motion:reduce){.seal{animation:none}button:not(:disabled):active{transform:none}}
+
+#discuss{margin-left:auto;background:#8b392d;border-color:#c97659;color:#fff3da}
+#discuss:not([hidden]) ~ button{margin-left:0}
+.actions:has(#discuss:not([hidden])) #share{background:transparent;color:var(--paper);margin-left:0}
+#slip{display:block;width:100%;margin-top:8px;padding:7px;color:var(--text);background:#2e2118;border:1px solid var(--line);font:inherit;font-size:.8rem;resize:vertical}
+#slip[hidden],#comments-link[hidden]{display:none}
+#comments-link{display:inline-block;margin-top:6px;color:var(--paper);font-size:.8rem}
+
+/* Reddit embeds use a fixed-height post. Use the available width before asking for height. */
+html[data-surface="reddit"] main { padding-block: 8px 10px; }
+html[data-surface="reddit"] .desk { height: clamp(154px, 54vw, 236px); }
+html[data-surface="reddit"] .cell { height: clamp(27px, 8.4vw, 43px); }
+html[data-surface="reddit"] .readout { min-height: 32px; }
+html[data-surface="reddit"] .intro { margin-block: 5px; }
+html[data-surface="reddit"] .track, html[data-surface="reddit"] .rack { margin-bottom: 4px; }
+@media (min-width: 600px) {
+  html[data-surface="reddit"] main {
+    --desk-height: clamp(215px, calc(100svh - 89px), 470px);
+    max-width: 756px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.53fr) minmax(214px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.65fr);
+    column-gap: 16px;
+    align-items: start;
+  }
+  html[data-surface="reddit"] header { grid-area: 1 / 1 / 2 / 3; margin-bottom: 9px; }
+  html[data-surface="reddit"] .map { grid-area: 2 / 1 / 4 / 2; }
+  html[data-surface="reddit"] .desk { height: var(--desk-height); }
+  html[data-surface="reddit"] .map:not(.in-3d) .board {
+    height: var(--desk-height);
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  html[data-surface="reddit"] .map:not(.in-3d) .cell { height: auto; }
+  html[data-surface="reddit"] .intro {
+    grid-area: 2 / 2; align-self: end; margin: 0 0 5px;
+    font-size: .8rem; max-width: 34ch;
+  }
+  html[data-surface="reddit"] .dispatch-console { grid-area: 3 / 2; }
+  html[data-surface="reddit"] .card,
+  html[data-surface="reddit"] .slot,
+  html[data-surface="reddit"] .actions button { min-height: 44px; }
+  html[data-surface="reddit"] .track,
+  html[data-surface="reddit"] .rack { margin-bottom: 7px; }
+}
+@media (max-width: 599px) and (max-height: 430px) {
+  html[data-surface="reddit"] main { padding-block: 6px; }
+  html[data-surface="reddit"] .desk { height: clamp(125px, 38vh, 166px); }
+  html[data-surface="reddit"] .cell { height: clamp(24px, 6.9vh, 32px); }
+  html[data-surface="reddit"] h1 { font-size: clamp(1.8rem, 7.3vw, 2.3rem); }
+  html[data-surface="reddit"] .intro, html[data-surface="reddit"] #status { font-size: .69rem; }
+  html[data-surface="reddit"] .readout { min-height: 26px; }
+  html[data-surface="reddit"] .slot,
+  html[data-surface="reddit"] .card,
+  html[data-surface="reddit"] .actions button { min-height: 35px; }
+}
+
+
+html[data-surface="reddit"] main:has(#discuss:not([hidden])) .rack { display:none }
+html[data-surface="reddit"] main:has(#slip:not([hidden])) .moves { display:none }
+
+.settings { position:relative; flex:none; }
+.settings[hidden] { display:none; }
+.settings summary { display:grid; place-items:center; width:32px; height:30px; color:var(--muted); list-style:none; cursor:pointer; }
+.settings summary::-webkit-details-marker { display:none; }
+.settings summary:hover, .settings[open] summary { color:var(--paper); }
+.settings summary:focus-visible { outline:2px solid #ffe0aa; outline-offset:1px; }
+.settings-panel { position:absolute; right:0; bottom:100%; z-index:3; min-width:120px; padding:3px; background:#30231b; border:1px solid var(--line); box-shadow:0 5px 12px #190e0780; }
+.settings-panel button { width:100%; min-height:36px; padding:0 8px; justify-items:start; background:none; border:0; color:var(--paper); font-size:.72rem; white-space:nowrap; }
+.settings-panel button:hover:not(:disabled) { background:#4d3525; }
+@media(max-height:430px) { html[data-surface="reddit"] .settings summary { height:26px; } }
+
+.dispatch-console[hidden], .desk-cover[hidden], #result-time[hidden] { display:none; }
+.map[data-started="false"] .desk, .map[data-started="false"] .board { visibility:hidden; }
+.desk-cover { position:absolute; inset:0; display:grid; place-items:center; padding:12px; background:#36271d; }
+.play-slip { padding:16px 19px; border:1px solid #b08855; text-align:center; background:#e5bf84; color:#2c1c11; }
+.play-slip p { margin:8px 0 0; font-size:.72rem; line-height:1.35; }
+#play { min-height:44px; padding-inline:12px; margin-inline:auto; background:#8b392d; border-color:#8b392d; color:#fff3da; }
+#play:disabled { opacity:.62; }
+#play:focus-visible { outline-color:#502518; }
+#result-time {
+  margin:0; color:var(--text); font:700 clamp(1.75rem, 7vw, 2.65rem)/1 Georgia,serif;
+  letter-spacing:-.035em; font-variant-numeric:lining-nums tabular-nums; overflow-wrap:anywhere;
+}
+#result-time:focus-visible { outline:2px solid #ffe0aa; outline-offset:3px; }
+.show-result .moves { display:none; }
+.show-result .readout { margin:9px 0 10px; }
+.show-result #status.success { margin-top:7px; }
+@media (max-height:430px) { html[data-surface="reddit"] .show-result .readout { margin:4px 0 5px; } }
+main:has(#slip:not([hidden])) #result-time { display:none; }
+html[data-surface="reddit"] main:has(#slip:not([hidden])) .show-result .readout { margin:1px 0; }
+html[data-surface="reddit"] main:has(#slip:not([hidden])) .show-result #status.success { margin:4px 0; }

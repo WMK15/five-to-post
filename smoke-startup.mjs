@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
+const url='http://127.0.0.1:4178/';
+const preview=spawn(process.execPath,['preview.mjs'],{env:{...process.env,PORT:'4178'},stdio:'inherit'});
+let browser;
+try{
+  for(let i=0;i<40;i++){try{if((await fetch(url)).ok)break;}catch{}if(i===39)throw Error('Preview not running');await new Promise(r=>setTimeout(r,125));}
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(existsSync(chrome)?chrome:undefined),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const mobile={viewport:{width:320,height:512},hasTouch:true};
+  const slow=await browser.newPage(mobile);
+  let unblock,requested;
+  const paused=new Promise(r=>unblock=r);
+  const seen=new Promise(r=>requested=r);
+  await slow.route('**/chunks/desk.mjs',async route=>{requested();await paused;await route.continue();});
+  await slow.goto(url,{waitUntil:'domcontentloaded'});
+  await seen;
+  await slow.locator('#map[aria-busy=true]').waitFor();
+  assert.equal(await slow.getByRole('button',{name:"Play today's puzzle",exact:true}).isEnabled(),false);
+  assert.equal(await slow.locator('#board').isVisible(),false);
+  assert.equal(await slow.locator('#console').isVisible(),false);
+  const before=await slow.locator('#map').boundingBox();
+  unblock();
+  await slow.locator('#map[aria-busy=false]').waitFor();
+  assert.equal(await slow.locator('.desk canvas').isVisible(),false);
+  await slow.getByRole('button',{name:"Play today's puzzle",exact:true}).click();
+  await slow.locator('#map.in-3d canvas').waitFor();
+  assert.equal(await slow.locator('#desk-loading').isVisible(),false);
+  assert.deepEqual(await slow.locator('#map').boundingBox(),before);
+  for(const card of [0,1,2,3,4])await slow.locator('#card-'+card).click();
+  assert.equal(await slow.getByRole('button',{name:'Send letter'}).isEnabled(),true);
+  await slow.close();
+
+  const fallback=await browser.newPage(mobile);
+  await fallback.route('**/chunks/desk.mjs',route=>route.abort());
+  await fallback.goto(url);
+  await fallback.locator('#map[aria-busy=false]').waitFor();
+  await fallback.getByRole('button',{name:"Play today's puzzle",exact:true}).click();
+  assert.equal(await fallback.locator('#board').isVisible(),true);
+  assert.equal(await fallback.locator('#desk canvas').count(),0);
+  await fallback.close();
+
+  const flat=await browser.newPage(mobile);
+  await flat.addInitScript(()=>localStorage.setItem('dead-letter:view','flat'));
+  let release,hit;
+  const held=new Promise(r=>release=r);
+  const fetching=new Promise(r=>hit=r);
+  await flat.route('**/chunks/desk.mjs',async route=>{hit();await held;await route.continue();});
+  await flat.goto(url,{waitUntil:'domcontentloaded'});
+  await fetching;
+  await flat.getByRole('button',{name:"Play today's puzzle",exact:true}).click();
+  await flat.locator('#board .cell').first().waitFor();
+  assert.equal(await flat.locator('#desk-loading').isVisible(),false);
+  assert.equal(await flat.locator('#map').getAttribute('aria-busy'),'false');
+  release();
+  await flat.close();
+  console.log('Slow WebGL module: no flat-map flash or layout shift. Failed module: playable flat fallback. Saved flat: immediate flat map.');
+}finally{if(browser)await browser.close();preview.kill();}

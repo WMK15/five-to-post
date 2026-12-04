@@ -1,0 +1,32 @@
+{
+  "name": "dead-letter-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "preview": "node build.mjs && node preview.mjs",
+    "build": "node build.mjs",
+    "playtest": "devvit playtest",
+    "test:browser": "node build.mjs && node smoke-3d.mjs",
+    "export:offline": "node standalone.mjs",
+    "test:discussion": "node build.mjs && node smoke-discussion.mjs",
+    "test:audio": "node build.mjs && node smoke-audio.mjs",
+    "test:startup": "node build.mjs && node smoke-startup.mjs"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.4",
+    "@hono/node-server": "2.1.6",
+    "hono": "4.13.17",
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "devvit": "0.15.4",
+    "esbuild": "^0.28.0",
+    "playwright-core": "^1.65.2"
+  },
+  "license": "BSD-3-Clause"
+}
