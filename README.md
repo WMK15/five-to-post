@@ -4,7 +4,7 @@
 
 Built for [Reddit’s Game of the Day Hackathon](https://redditgameofday2026.devpost.com/).
 
-[Play the original Reddit demo](https://www.reddit.com/r/dead_letter_demo_dev/comments/1ycgqc1/dead_letter_midnight_dispatch/) | [View the Devpost submission](https://devpost.com/software/dead-letter-vdoaqz)
+[Play Five to Post on Reddit](https://www.reddit.com/r/fivetopost/comments/1yci8ig/five_to_post/) | [View the Devpost submission](https://devpost.com/software/dead-letter-vdoaqz)
 
 The post goes out at midnight. You have one envelope and five direction cards.
 
